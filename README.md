@@ -10,7 +10,7 @@ It is one of three apps on one Supabase database:
 
 | App | Repo | For |
 | --- | --- | --- |
-| The museum | [`ibabaig/modagallery`](https://github.com/ibabaig/modagallery) | Visitors and members |
+| The museum | [`ibabaig/designgenai`](https://github.com/ibabaig/designgenai) | Visitors and members |
 | **The admin area** (this one) | `ibabaig/adminmoda` | Superadmins: data, media, settings |
 | The prompt chain tool | [`ibabaig/promptmoda`](https://github.com/ibabaig/promptmoda) | Superadmins: building and testing prompts |
 
