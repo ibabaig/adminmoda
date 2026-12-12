@@ -1,17 +1,51 @@
-# MoDA — Registrar's Office
+# MoDA — Registrar's Office (admin area)
 
-The admin area for [MoDA, the Museum of Digital Archives](https://github.com/ibabaig/modagallery).
-A second Next.js app, a second Vercel project, the **same** Supabase
-database.
+The back office of **MoDA, the Museum of Digital Archives**: a museum where
+AI models make the jokes, poems, prints and film stills on the wall and
+members vote on what gets kept. This app is where superadmins see the whole
+system and run it: who signed up, what was generated, how the prompts are
+weighted, which models and providers exist, and who may join.
 
-Four rooms:
+It is one of three apps on one Supabase database:
 
-| Route     | What it does                                              | Access |
-| --------- | --------------------------------------------------------- | ------ |
-| `/`       | Condition report — statistics drawn from the live schema   | read   |
-| `/media`  | The accession register for AI-generated works              | **create, read, update, delete** |
-| `/people` | Membership profiles                                        | read   |
-| `/votes`  | The ratings ledger — every upvote and downvote             | read   |
+| App | Repo | For |
+| --- | --- | --- |
+| The museum | [`ibabaig/modagallery`](https://github.com/ibabaig/modagallery) | Visitors and members |
+| **The admin area** (this one) | `ibabaig/adminmoda` | Superadmins: data, media, settings |
+| The prompt chain tool | [`ibabaig/promptmoda`](https://github.com/ibabaig/promptmoda) | Superadmins: building and testing prompts |
+
+Only accounts with `profiles.is_superadmin = true` get past the login
+screen; everyone else lands on `/denied`.
+
+## Features
+
+| Screen | What a superadmin can do | Table(s) |
+| --- | --- | --- |
+| `/` Condition report | Live statistics: works, votes, members, acquisitions, school standings, the café | several |
+| `/people` Profiles | **Read** every user | `profiles` |
+| `/pipeline` Pipeline | **Read** prompt chains and their steps; **read and update** the mix (each chain's weight and on/off) | `prompt_chains`, `prompt_chain_steps`, `prompt_chain_mix` |
+| `/media` Media | **Read and view** every AI-generated work (also create, edit and delete) | `works` |
+| `/requests` Requests | **Read** generation requests and every LLM response: tokens, latency, finish reason, sanitiser verdict | `generation_requests`, `llm_responses` |
+| `/registry/terms` | **Create, read, update, delete** house vocabulary injected into prompts | `terms` |
+| `/registry/examples` | **Create, read, update, delete** AI generation examples (good and bad) | `ai_generation_examples` |
+| `/registry/llm-models` | **Create, read, update, delete** LLM models | `llm_models` |
+| `/registry/llm-providers` | **Create, read, update, delete** LLM providers | `llm_providers` |
+| `/registry/signup-domains` | **Create, read, update, delete** allowed sign-up domains | `allowed_signup_domains` |
+| `/registry/whitelisted-emails` | **Create, read, update, delete** whitelisted email addresses | `whitelisted_emails` |
+| `/images` Images | Upload, view, edit and delete images in Storage | `images` |
+| `/votes` Ballots | Read every vote, with a "conviction" score per member | `votes` |
+
+Prompt chains are read-only here on purpose. They are written, reordered
+and test-run in the prompt chain tool.
+
+### Superadmins
+
+Superadmin is granted by email in `public.superadmin_grants` (migration
+013). A listed address is flagged the moment its profile is created, so it
+works for people who have not signed in yet. Current grants:
+`ib2657@columbia.edu`, `michael.roger@columbia.edu`, `ni2302@columbia.edu`,
+`lc3251@columbia.edu`. There is no UI for granting it: a page that can
+grant its own access can be tricked into granting it.
 
 ---
 
@@ -81,9 +115,10 @@ the Supabase SQL Editor, which connects as the database owner and
 
 4. Reload the admin app. You're in.
 
-To promote a second curator later, do it the same way. There is
-deliberately no UI for it: a page that can grant its own access is a page
-that can be tricked into granting it.
+To promote more curators, add their email to `public.superadmin_grants`
+in the SQL Editor (see `supabase/013_superadmin_grants.sql`). Existing
+profiles need the `update` above as well; new sign-ins are flagged
+automatically.
 
 ---
 
@@ -233,7 +268,9 @@ database.
 | `/images` | `images` + Storage | create (upload), read, update, delete |
 
 Where that table says read only, **migration 010 creates no write policy
-at all**. The absence is the point: a stray write from this app is
+at all**. (Migration 011 later added superadmin write policies on
+`prompt_chains` and `prompt_chain_steps` for the prompt chain tool; this app
+still offers no way to use them.) The absence is the point: a stray write from this app is
 refused by Postgres rather than merely missing from the interface. The
 permission matrix was exercised against a scratch Postgres with 009 and
 010 applied — `prompt_chains` and `prompt_chain_steps` reject inserts,

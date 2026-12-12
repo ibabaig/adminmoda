@@ -23,7 +23,8 @@ export default async function Pipeline({
           same department, and the mix decides which one a commission draws —
           so a variant goes in at weight 0 and gets dialled up without a
           deploy. Chains and their steps are read-only here; the weights are
-          the one thing a curator turns.
+          the one thing a curator turns. To write or reorder a chain, use{" "}
+          <a href="https://promptmoda.vercel.app">the prompt chain tool</a>.
         </p>
       </header>
 

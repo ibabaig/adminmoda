@@ -239,7 +239,7 @@ export const ENTITIES: Entity[] = [
     blurb:
       "One recipe for assembling a prompt. Several chains can serve the same department; the mix decides which one a commission draws, so a variant can be introduced at weight 0 and dialled up without a deploy.",
     permissionNote:
-      "Read-only, per the brief. Migration 010 grants curators no insert, update or delete policy on this table at all, so a stray write is refused by Postgres and not merely missing from this page.",
+      "Read-only here, per the brief. Chains and their steps are created, edited, reordered and deleted in the prompt chain tool (promptmoda.vercel.app), which migration 011 gave superadmin write policies for.",
     permissions: { create: false, update: false, delete: false },
     orderBy: "slug",
     ascending: true,
